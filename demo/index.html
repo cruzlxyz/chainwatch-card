@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chainwatch · card preview</title>
+    <style>
+      html[data-theme="dark"] {
+        --bg: #0f1116; --card: #191c23; --text: #f2f4f8; --muted: #98a1b0;
+        --line: #262b34; --chip: #232833; --success: #4ade80; --error: #f87171; --accent: #7aa2f7;
+      }
+      html[data-theme="light"] {
+        --bg: #f2f4f7; --card: #ffffff; --text: #14171d; --muted: #64707f;
+        --line: #e3e7ed; --chip: #edf0f5; --success: #16a34a; --error: #dc2626; --accent: #3b6fe0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+        font-family: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .shell { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      h1 { margin: 0; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; }
+      .sub { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+      .toggle {
+        font: inherit; font-size: 11px; padding: 6px 11px; border-radius: 6px;
+        border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer;
+      }
+      chainwatch-card {
+        --ha-card-background: var(--card); --card-background-color: var(--card);
+        --primary-text-color: var(--text); --secondary-text-color: var(--muted);
+        --secondary-background-color: var(--chip); --disabled-text-color: var(--muted);
+        --divider-color: var(--line); --success-color: var(--success);
+        --error-color: var(--error); --primary-color: var(--accent);
+        display: block; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+      }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 780px) { .row { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <h1>Chainwatch</h1>
+          <p class="sub">Three layouts, one CoinGecko request · heatmap, ranked list, single coin</p>
+        </div>
+        <button class="toggle" id="theme">Switch to light</button>
+      </header>
+
+      <chainwatch-card id="heat"></chainwatch-card>
+
+      <div class="row">
+        <chainwatch-card id="list"></chainwatch-card>
+        <chainwatch-card id="tile"></chainwatch-card>
+      </div>
+    </div>
+
+    <script type="module">
+      import "/src/index.ts";
+      await customElements.whenDefined("chainwatch-card");
+      const set = (id, config) =>
+        document.getElementById(id).setConfig({ type: "custom:chainwatch-card", ...config });
+
+      set("heat", { layout: "heatmap", limit: 50, title: "Crypto · top 100", height: "calc(100vh - 250px)" });
+      set("list", { layout: "list", limit: 100, title: "Top 100 coins", height: "320px" });
+      set("tile", { layout: "tile", id: "btc" });
+
+      const btn = document.getElementById("theme");
+      btn.addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.dataset.theme === "dark" ? "light" : "dark";
+        html.dataset.theme = next;
+        btn.textContent = next === "dark" ? "Switch to light" : "Switch to dark";
+      });
+    </script>
+  </body>
+</html>

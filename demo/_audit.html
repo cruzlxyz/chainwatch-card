@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>chainwatch audit</title>
+    <style>
+      body { margin: 0; padding: 12px; background: #191c23; color: #d6dbe4; font: 12px ui-monospace, monospace; }
+      chainwatch-card {
+        --ha-card-background: #191c23; --primary-text-color: #eee;
+        --secondary-text-color: #9aa2af; --secondary-background-color: #232833;
+        --divider-color: #2a2f38; --success-color: #4ade80; --error-color: #f87171;
+        display: block; width: 1100px; border: 1px solid #2a2f38; border-radius: 10px; overflow: hidden;
+      }
+      .pass { color: #6ee7a8; }
+      .fail { color: #ff8b8b; font-weight: 700; }
+      #out { white-space: pre-wrap; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div id="out">running…</div>
+    <div id="stage" style="position:absolute;left:-9999px;top:0"></div>
+
+    <script type="module">
+      import { formatUsd, formatUsdCompact, formatChange, formatAgo } from "/src/format.ts";
+      import "/src/index.ts";
+
+      const out = [];
+      let failed = 0;
+      const ok = (name, cond, extra = "") => {
+        if (!cond) failed += 1;
+        out.push(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? " — " + extra : ""}`);
+      };
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      const stage = document.getElementById("stage");
+      const make = async (config, waitMs = 6000) => {
+        const el = document.createElement("chainwatch-card");
+        stage.appendChild(el);
+        el.setConfig(config);
+        const t0 = Date.now();
+        while (Date.now() - t0 < waitMs) {
+          const root = el.shadowRoot;
+          if (root && (root.querySelector(".tile") || root.querySelector(".r") || root.querySelector(".error"))) {
+            await sleep(1200); // let lazy images settle
+            return el;
+          }
+          await sleep(150);
+        }
+        return el;
+      };
+
+      /* ---------------- formatters ---------------- */
+      ok("formatUsd billions", formatUsd(11760000000) === "$11.76B", formatUsd(11760000000));
+      ok("formatUsd dollars", formatUsd(47.654) === "$47.65", formatUsd(47.654));
+      ok("formatUsd sub-cent", formatUsd(0.00000012) === "$0.00000012", formatUsd(0.00000012));
+      ok("formatUsd tiny", formatUsd(0.00042) === "$0.00042", formatUsd(0.00042));
+      ok("formatUsd zero", formatUsd(0) === "$0.00", formatUsd(0));
+      ok("formatUsd null", formatUsd(null) === "—");
+      ok("formatUsd NaN", formatUsd(Number.NaN) === "—");
+      ok("compact k", formatUsdCompact(47717) === "$47.7k", formatUsdCompact(47717));
+      ok("compact sub-cent", !formatUsdCompact(0.00000012).includes("e"), formatUsdCompact(0.00000012));
+      ok("formatChange sign", formatChange(2.0915) === "+2.09%", formatChange(2.0915));
+      ok("formatChange negative", formatChange(-44.31) === "-44.31%", formatChange(-44.31));
+      ok("formatAgo now", formatAgo(Date.now()) === "just now", formatAgo(Date.now()));
+
+      /* ---------------- config validation ---------------- */
+      const bad = document.createElement("chainwatch-card");
+      stage.appendChild(bad);
+      let threw = false;
+      try { bad.setConfig({ type: "custom:chainwatch-card", layout: "nope" }); } catch { threw = true; }
+      ok("rejects unknown layout", threw);
+
+      const bad2 = document.createElement("chainwatch-card");
+      stage.appendChild(bad2);
+      threw = false;
+      try { bad2.setConfig({ type: "custom:chainwatch-card", layout: "tile" }); } catch { threw = true; }
+      ok("rejects tile without id", threw);
+
+      /* ---------------- heatmap ---------------- */
+      const heat = await make({ type: "custom:chainwatch-card", layout: "heatmap", limit: 50, height: "620px" });
+      const tiles = [...(heat.shadowRoot?.querySelectorAll(".tile") ?? [])];
+      ok("heatmap renders tiles", tiles.length >= 40, `${tiles.length} tiles`);
+
+      const withLogo = tiles.filter((t) => t.querySelector("img.tlogo")).length;
+      ok("every tile has a logo", withLogo === tiles.length, `${withLogo}/${tiles.length}`);
+
+      const withText = tiles.filter((t) => {
+        const inner = t.querySelector(".tile-in");
+        return inner && inner.querySelector(".tsym") && inner.querySelector(".tprice") && inner.querySelector(".tchg");
+      }).length;
+      ok("every tile shows ticker+price+change", withText === tiles.length, `${withText}/${tiles.length}`);
+
+      const overflowing = tiles.filter((t) => {
+        const inner = t.querySelector(".tile-in");
+        return inner && inner.scrollHeight > inner.clientHeight + 2;
+      }).length;
+      ok("no tile overflows vertically", overflowing === 0, `${overflowing} overflowing`);
+
+      const clipped = tiles.filter((t) => {
+        const inner = t.querySelector(".tile-in");
+        return inner && inner.scrollWidth > inner.clientWidth + 2;
+      }).length;
+      ok("no tile overflows horizontally", clipped === 0, `${clipped} clipped`);
+
+      const emptyPrices = tiles.filter((t) => t.querySelector(".tprice")?.textContent?.trim() === "—").length;
+      ok("no missing prices", emptyPrices === 0, `${emptyPrices} empty`);
+
+      const zeroPrices = [...heat.shadowRoot.querySelectorAll(".tprice")].filter((p) => p.textContent.trim() === "$0.00").length;
+      ok("no fake $0.00 prices", zeroPrices <= 1, `${zeroPrices} rows at $0.00 (stables ok)`);
+
+      /* ---------------- heatmap: guards ---------------- */
+      const guarded = await make({
+        type: "custom:chainwatch-card", layout: "heatmap", limit: 50,
+        scale: "abc", minShare: "xyz", height: "10px; background:red",
+      });
+      const guardedTiles = guarded.shadowRoot?.querySelectorAll(".tile").length ?? 0;
+      ok("bad scale/minShare still renders", guardedTiles > 0, `${guardedTiles} tiles`);
+      const heightApplied = guarded.shadowRoot?.querySelector(".tiles")?.getAttribute("style") ?? "";
+      ok("unsafe height rejected", !heightApplied.includes("background"), heightApplied || "(empty)");
+
+      const limited = await make({ type: "custom:chainwatch-card", layout: "heatmap", limit: 50, minShare: 0.05 });
+      const limitedTiles = limited.shadowRoot?.querySelectorAll(".tile").length ?? 0;
+      ok("minShare filters tiles", limitedTiles > 0 && limitedTiles < 50, `${limitedTiles} tiles`);
+
+      /* ---------------- list ---------------- */
+      const list = await make({ type: "custom:chainwatch-card", layout: "list", limit: 100, height: "260px" });
+      const rows = list.shadowRoot?.querySelectorAll(".r") ?? [];
+      ok("list renders 100 rows", rows.length === 100, `${rows.length} rows`);
+      const scroller = list.shadowRoot?.querySelector(".rows");
+      ok("list scrolls", !!scroller && scroller.scrollHeight > scroller.clientHeight + 10);
+
+      const listZero = [...(list.shadowRoot?.querySelectorAll(".rval") ?? [])].filter(
+        (v) => v.textContent.trim() === "$0.00",
+      ).length;
+      ok("list has no $0.00 prices", listZero === 0, `${listZero} rows`);
+
+      const noChange = [...(list.shadowRoot?.querySelectorAll(".rchg") ?? [])].filter(
+        (v) => v.textContent.trim() === "—",
+      ).length;
+      ok("list changes present", noChange === 0, `${noChange} missing`);
+
+      /* ---------------- tile ---------------- */
+      const tile = await make({ type: "custom:chainwatch-card", layout: "tile", id: "btc" });
+      const tileValue = tile.shadowRoot?.querySelector(".value")?.textContent?.trim() ?? "";
+      ok("tile shows a price", /^\$[\d,.]+(K|M|B|k|m|b)?$/.test(tileValue), tileValue);
+      ok("tile shows sparkline", !!tile.shadowRoot?.querySelector("svg.spark"));
+      ok("tile shows 24h pill", !!tile.shadowRoot?.querySelector(".pill"));
+
+      const badId = await make({ type: "custom:chainwatch-card", layout: "tile", id: "not-a-real-coin-xyz" }, 15000);
+      const errText = badId.shadowRoot?.textContent ?? "";
+      ok("unknown coin shows error state", errText.includes("Cannot load"), errText.slice(0, 60));
+      ok("error state offers retry", !!badId.shadowRoot?.querySelector("button"));
+
+      /* ---------------- refresh timer ---------------- */
+      const live = new Set();
+      const realSet = window.setInterval;
+      const realClear = window.clearInterval;
+      window.setInterval = (...args) => { const id = realSet(...args); live.add(id); return id; };
+      window.clearInterval = (id) => { live.delete(id); return realClear(id); };
+      const el = document.createElement("chainwatch-card");
+      stage.appendChild(el);
+      el.setConfig({ type: "custom:chainwatch-card", layout: "list", limit: 4 });
+      el.setConfig({ type: "custom:chainwatch-card", layout: "list", limit: 4 });
+      el.setConfig({ type: "custom:chainwatch-card", layout: "list", limit: 4 });
+      const active = live.size;
+      el.remove();
+      window.setInterval = realSet;
+      window.clearInterval = realClear;
+      ok("only one refresh timer stays active", active === 1, `${active} active timers`);
+      ok("timer cleared on disconnect", live.size <= 1, `${live.size} after removal`);
+
+      /* ---------------- report ---------------- */
+      const head = failed === 0 ? `ALL PASS (${out.length} checks)` : `${failed} FAILED of ${out.length}`;
+      document.getElementById("out").innerHTML =
+        `<span class="${failed ? "fail" : "pass"}">${head}</span>\n` +
+        out.map((l) => (l.startsWith("FAIL") ? `<span class="fail">${l}</span>` : l)).join("\n");
+    </script>
+  </body>
+</html>

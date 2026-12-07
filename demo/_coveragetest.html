@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>coverage test</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #191c23; color: #eee; font-family: system-ui; }
+      chainwatch-card {
+        --ha-card-background: #191c23; --primary-text-color: #eee;
+        --secondary-text-color: #9aa2af; --secondary-background-color: #232833;
+        --divider-color: #2a2f38; --success-color: #4ade80; --error-color: #f87171;
+        display: block; width: 1200px; border: 1px solid #2a2f38; border-radius: 12px; overflow: hidden;
+      }
+      #out { margin-top: 12px; font: 12px ui-monospace, monospace; color: #9fe6b0; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <chainwatch-card id="c"></chainwatch-card>
+    <div id="out">measuring…</div>
+    <script type="module">
+      import "/src/index.ts";
+      await customElements.whenDefined("chainwatch-card");
+      document.getElementById("c").setConfig({
+        type: "custom:chainwatch-card",
+        layout: "heatmap",
+        limit: 100,
+        height: "520px",
+      });
+
+      const timer = setInterval(() => {
+        const card = document.getElementById("c");
+        const tiles = card.shadowRoot?.querySelectorAll(".tile") ?? [];
+        if (!tiles.length) return;
+        // give lazy images a moment, then measure
+        setTimeout(() => {
+          clearInterval(timer);
+          const empty = [];
+          for (const t of tiles) {
+            const inner = t.querySelector(".tile-in");
+            const hasVisual = inner.querySelector("img") || inner.textContent.trim().length > 0;
+            if (!hasVisual) {
+              const w = t.style.width, h = t.style.height;
+              empty.push(`${t.getAttribute("title")?.split(" · ")[0]} [${w} x ${h}]`);
+            }
+          }
+          document.getElementById("out").textContent =
+            `tiles=${tiles.length}\nno-visual=${empty.length}\nnames=${empty.slice(0, 20).join(", ")}`;
+        }, 2500);
+      }, 400);
+    </script>
+  </body>
+</html>

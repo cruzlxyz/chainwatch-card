@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>fallback test</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #191c23; color: #eee; font-family: system-ui; }
+      chainwatch-card {
+        --ha-card-background: #191c23; --primary-text-color: #eee;
+        --secondary-text-color: #9aa2af; --secondary-background-color: #232833;
+        --divider-color: #2a2f38; --success-color: #4ade80; --error-color: #f87171;
+        display: block; width: 420px; border: 1px solid #2a2f38; border-radius: 12px; overflow: hidden;
+      }
+      #out { margin-top: 12px; font: 12px ui-monospace, monospace; color: #9fe6b0; }
+    </style>
+  </head>
+  <body>
+    <chainwatch-card id="c"></chainwatch-card>
+    <div id="out">measuring…</div>
+    <script>
+      // Simulate CoinGecko being rate-limited: any request to it fails.
+      window.__blocked = 0;
+      const realFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url = typeof input === "string" ? input : input.url;
+        if (String(url).includes("coingecko")) {
+          window.__blocked += 1;
+          window.__blockedUrl = String(url);
+          // also clear any stored cache so the fallback path is actually exercised
+          try { localStorage.clear(); } catch {}
+          return Promise.reject(new TypeError("Failed to fetch (simulated 429)"));
+        }
+        return realFetch(input, init);
+      };
+    </script>
+    <script type="module">
+      import "/src/index.ts";
+      await customElements.whenDefined("chainwatch-card");
+      document.getElementById("c").setConfig({
+        type: "custom:chainwatch-card",
+        layout: "heatmap",
+        limit: 30,
+        title: "fallback test",
+      });
+      const timer = setInterval(() => {
+        const card = document.getElementById("c");
+        const stamp = card.shadowRoot?.querySelector(".stamp")?.textContent ?? "";
+        const tiles = card.shadowRoot?.querySelectorAll(".tile").length ?? 0;
+        if (!tiles) return;
+        clearInterval(timer);
+        const img = card.shadowRoot?.querySelector("img.tlogo")?.getAttribute("src") ?? "none";
+        document.getElementById("out").textContent = `tiles=${tiles} | stamp="${stamp.trim()}" | blocked=${window.__blocked} | url=${String(window.__blockedUrl).slice(0, 70)} | img=${img.slice(0, 60)}`;
+      }, 500);
+    </script>
+  </body>
+</html>
