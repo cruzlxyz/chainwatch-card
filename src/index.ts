@@ -21,7 +21,7 @@ if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
   window.customCards.push({
     type: CARD_TYPE,
     name: "Chainwatch",
-    description: "Crypto and DeFi metrics: tiles, ranked lists and a 24h heatmap — TVL, fees, prices.",
+    description: "Crypto prices, 24 h change and a market-cap heatmap.",
     preview: true,
     documentationURL: "https://github.com/cruzlxyz/chainwatch-card",
   });

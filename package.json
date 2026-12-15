@@ -1,6 +1,6 @@
 {
   "name": "chainwatch-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chainwatch — crypto and DeFi metrics card for Home Assistant",
   "type": "module",
   "keywords": ["home-assistant", "lovelace", "hacs", "defi", "crypto", "tvl"],

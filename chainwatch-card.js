@@ -22,14 +22,14 @@ let wt = class {
     return this.cssText;
   }
 };
-const zt = (i) => new wt(typeof i == "string" ? i : i + "", void 0, et), Tt = (i, ...t) => {
+const zt = (i) => new wt(typeof i == "string" ? i : i + "", void 0, et), Pt = (i, ...t) => {
   const e = i.length === 1 ? i[0] : t.reduce((s, r, n) => s + ((o) => {
     if (o._$cssResult$ === !0) return o.cssText;
     if (typeof o == "number") return o;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(r) + i[n + 1], i[0]);
   return new wt(e, i, et);
-}, Pt = (i, t) => {
+}, Tt = (i, t) => {
   if (tt) i.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const s = document.createElement("style"), r = D.litNonce;
@@ -45,7 +45,7 @@ const zt = (i) => new wt(typeof i == "string" ? i : i + "", void 0, et), Tt = (i
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Nt, defineProperty: Ut, getOwnPropertyDescriptor: Rt, getOwnPropertyNames: Ht, getOwnPropertySymbols: Ot, getPrototypeOf: Lt } = Object, W = globalThis, ct = W.trustedTypes, Dt = ct ? ct.emptyScript : "", jt = W.reactiveElementPolyfillSupport, P = (i, t) => i, Q = { toAttribute(i, t) {
+const { is: Nt, defineProperty: Ut, getOwnPropertyDescriptor: Rt, getOwnPropertyNames: Ht, getOwnPropertySymbols: Ot, getPrototypeOf: Lt } = Object, W = globalThis, ct = W.trustedTypes, Dt = ct ? ct.emptyScript : "", jt = W.reactiveElementPolyfillSupport, T = (i, t) => i, Q = { toAttribute(i, t) {
   switch (t) {
     case Boolean:
       i = i ? Dt : null;
@@ -103,13 +103,13 @@ let A = class extends HTMLElement {
     return this.elementProperties.get(t) ?? lt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(P("elementProperties"))) return;
+    if (this.hasOwnProperty(T("elementProperties"))) return;
     const t = Lt(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(P("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(P("properties"))) {
+    if (this.hasOwnProperty(T("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(T("properties"))) {
       const e = this.properties, s = [...Ht(e), ...Ot(e)];
       for (const r of s) this.createProperty(r, e[r]);
     }
@@ -156,7 +156,7 @@ let A = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Pt(t, this.constructor.elementStyles), t;
+    return Tt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -256,13 +256,13 @@ let A = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[P("elementProperties")] = /* @__PURE__ */ new Map(), A[P("finalized")] = /* @__PURE__ */ new Map(), jt?.({ ReactiveElement: A }), (W.reactiveElementVersions ??= []).push("2.1.2");
+A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[T("elementProperties")] = /* @__PURE__ */ new Map(), A[T("finalized")] = /* @__PURE__ */ new Map(), jt?.({ ReactiveElement: A }), (W.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const st = globalThis, ht = (i) => i, F = st.trustedTypes, pt = F ? F.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, vt = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, bt = "?" + w, Ft = `<${bt}>`, b = document, U = () => b.createComment(""), R = (i) => i === null || typeof i != "object" && typeof i != "function", it = Array.isArray, It = (i) => it(i) || typeof i?.[Symbol.iterator] == "function", K = `[ 	
+const st = globalThis, ht = (i) => i, I = st.trustedTypes, pt = I ? I.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, vt = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, bt = "?" + w, It = `<${bt}>`, b = document, U = () => b.createComment(""), R = (i) => i === null || typeof i != "object" && typeof i != "function", it = Array.isArray, Ft = (i) => it(i) || typeof i?.[Symbol.iterator] == "function", K = `[ 	
 \f\r]`, M = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, dt = /-->/g, ut = />/g, x = RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), ft = /'/g, mt = /"/g, yt = /^(?:script|style|textarea|title)$/i, At = (i) => (t, ...e) => ({ _$litType$: i, strings: t, values: e }), m = At(1), Bt = At(2), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), gt = /* @__PURE__ */ new WeakMap(), v = b.createTreeWalker(b, 129);
 function kt(i, t) {
@@ -277,7 +277,7 @@ const qt = (i, t) => {
     let c, l, p = -1, f = 0;
     for (; f < a.length && (o.lastIndex = f, l = o.exec(a), l !== null); ) f = o.lastIndex, o === M ? l[1] === "!--" ? o = dt : l[1] !== void 0 ? o = ut : l[2] !== void 0 ? (yt.test(l[2]) && (r = RegExp("</" + l[2], "g")), o = x) : l[3] !== void 0 && (o = x) : o === x ? l[0] === ">" ? (o = r ?? M, p = -1) : l[1] === void 0 ? p = -2 : (p = o.lastIndex - l[2].length, c = l[1], o = l[3] === void 0 ? x : l[3] === '"' ? mt : ft) : o === mt || o === ft ? o = x : o === dt || o === ut ? o = M : (o = x, r = void 0);
     const u = o === x && i[h + 1].startsWith("/>") ? " " : "";
-    n += o === M ? a + Ft : p >= 0 ? (s.push(c), a.slice(0, p) + vt + a.slice(p) + w + u) : a + w + (p === -2 ? h : u);
+    n += o === M ? a + It : p >= 0 ? (s.push(c), a.slice(0, p) + vt + a.slice(p) + w + u) : a + w + (p === -2 ? h : u);
   }
   return [kt(i, n + (i[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
@@ -300,7 +300,7 @@ class H {
         if (yt.test(r.tagName)) {
           const p = r.textContent.split(w), f = p.length - 1;
           if (f > 0) {
-            r.textContent = F ? F.emptyScript : "";
+            r.textContent = I ? I.emptyScript : "";
             for (let u = 0; u < f; u++) r.append(p[u], U()), v.nextNode(), a.push({ type: 2, index: ++n });
             r.append(p[f], U());
           }
@@ -371,7 +371,7 @@ class O {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = E(this, t, e), R(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : It(t) ? this.k(t) : this._(t);
+    t = E(this, t, e), R(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ft(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -692,7 +692,7 @@ function le(i) {
   const e = Math.floor(Math.log10(t));
   return `$${i.toFixed(Math.min(Math.max(1 - e, 2), 8))}`;
 }
-const z = 100, T = 46;
+const z = 100, P = 46;
 function _t(i, t) {
   const e = i.reduce((h, a) => h + a, 0);
   if (e <= 0 || t <= 0) return 1 / 0;
@@ -701,7 +701,7 @@ function _t(i, t) {
   const n = e * e, o = t * t;
   return Math.max(o * s / n, n / (o * r));
 }
-function he(i, t = z, e = T) {
+function he(i, t = z, e = P) {
   const s = i.filter((u) => u.value > 0).sort((u, g) => g.value - u.value);
   if (!s.length) return [];
   const r = s.reduce((u, g) => u + g.value, 0), n = t * e / r, o = s.map((u) => ({ ...u, area: u.value * n, share: u.value / r })), h = [];
@@ -870,13 +870,13 @@ const q = class q extends N {
   }
   _renderTiles(t) {
     const e = this._heatmapRows(t), s = new Map(e.map((o) => [o.coin.key, o])), r = e.map((o) => ({ key: o.coin.key, value: o.weight }));
-    return he(r, z, T).map((o) => {
+    return he(r, z, P).map((o) => {
       const h = s.get(o.key);
       if (!h) return d;
       const { coin: a } = h, c = (a.change ?? 0) >= 0, l = a.change === null || Math.abs(a.change) < 0.25, p = o.share, f = p > 0.05 ? "t-xl" : p > 0.02 ? "t-l" : p > 8e-3 ? "t-m" : "t-s", u = this._brokenLogos.has(a.key), g = !!a.logo && !u, y = !g;
       return m`<div
         class="tile ${l ? "flat" : c ? "pos" : "neg"}"
-        style=${`left:${o.x / z * 100}%;top:${o.y / T * 100}%;width:${o.w / z * 100}%;height:${o.h / T * 100}%;--heat:${fe(a.change)}`}
+        style=${`left:${o.x / z * 100}%;top:${o.y / P * 100}%;width:${o.w / z * 100}%;height:${o.h / P * 100}%;--heat:${fe(a.change)}`}
         title=${`${a.name} · ${Y(a.price)} · ${L(a.change)}`}
       >
         <div class="tile-in ${f}">
@@ -953,7 +953,7 @@ q.properties = {
   _detail: { state: !0 },
   _error: { state: !0 },
   _loading: { state: !0 }
-}, q.styles = Tt`
+}, q.styles = Pt`
     :host {
       display: block;
       --cw-up: var(--success-color, #34d399);
@@ -1015,7 +1015,7 @@ q.properties = {
     .tiles {
       position: relative;
       width: 100%;
-      aspect-ratio: ${z} / ${T};
+      aspect-ratio: ${z} / ${P};
       min-height: 240px;
       border-radius: 8px;
       overflow: hidden;
@@ -1325,14 +1325,14 @@ q.properties = {
       border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
     }
   `;
-let I = q;
-customElements.get("chainwatch-card") || customElements.define("chainwatch-card", I);
+let F = q;
+customElements.get("chainwatch-card") || customElements.define("chainwatch-card", F);
 const B = "chainwatch-card";
 window.customCards = window.customCards || [];
 window.customCards.some((i) => i.type === B) || window.customCards.push({
   type: B,
   name: "Chainwatch",
-  description: "Crypto and DeFi metrics: tiles, ranked lists and a 24h heatmap — TVL, fees, prices.",
+  description: "Crypto prices, 24 h change and a market-cap heatmap.",
   preview: !0,
   documentationURL: "https://github.com/cruzlxyz/chainwatch-card"
 });
@@ -1341,7 +1341,7 @@ console.info(
   "color:#0a0a0a;background:#e8e8e8;padding:2px 4px;border-radius:4px 0 0 4px;font-weight:700",
   "color:#e8e8e8;background:#0a0a0a;padding:2px 4px;border-radius:0 4px 4px 0"
 );
-customElements.get(B) || customElements.define(B, I);
+customElements.get(B) || customElements.define(B, F);
 export {
-  I as ChainwatchCard
+  F as ChainwatchCard
 };
